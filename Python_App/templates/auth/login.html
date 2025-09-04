@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - MediTrack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/auth_style.css') }}">
+</head>
+<body>
+
+    <!-- 🔥 Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="navbar-brand" href="/">MediTrack</a>
+            <ul class="nav-links">
+                <li><a href="/">Accueil</a></li>
+                <li><a href="{{ url_for('home.who_are_we') }}">Qui sommes-nous</a></li>
+                <li><a href="{{ url_for('auth.register') }}">S'inscrire</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="login-wrapper">
+        <div class="login-container">
+            <div class="login-left">
+                <h2>Connexion</h2>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <p class="flash-message {{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    <div class="input-group">
+                        <i class="fa fa-envelope"></i>
+                        <input type="email" name="email" placeholder="Adresse Email" required>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fa fa-lock"></i>
+                        <input type="password" name="password" placeholder="Mot de passe" required>
+                    </div>
+
+                    <button type="submit" class="btn">Se connecter</button>
+                </form>
+
+                <p class="signup-link">Pas encore inscrit ? <a href="{{ url_for('auth.register') }}">Créer un compte</a></p>
+            </div>
+
+            <div class="login-right">
+                <h1>Bienvenue sur MediTrack</h1>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

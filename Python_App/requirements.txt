@@ -1,0 +1,14 @@
+flask
+pymongo
+neo4j
+wikipedia
+requests
+beautifulsoup4
+datetime
+werkzeug
+openai
+tiktoken
+flask-session
+pdfplumber
+pandas
+py2neo

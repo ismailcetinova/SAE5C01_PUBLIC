@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résultats de Recherche - MediTrack</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0d0d25;
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      background: transparent !important;
+      z-index: 10;
+    }
+
+    .navbar .form-control {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid #ccc;
+      border-radius: 25px;
+      color: white;
+    }
+
+    .navbar .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .navbar .btn-search {
+      background: transparent;
+      border: none;
+    }
+
+    .navbar .btn-search img {
+      width: 18px;
+      height: 18px;
+    }
+
+    .container {
+      max-width: 900px;
+      background: rgba(20, 20, 40, 0.9);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px rgba(138, 43, 226, 0.2);
+      margin: 120px auto;
+      text-align: center;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-link {
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 1rem;
+      border: none;
+      background: none;
+      color: white;
+      transition: all 0.3s ease-in-out;
+      border-bottom: 3px solid transparent;
+    }
+
+    .tab-link:hover,
+    .tab-link.active {
+      border-bottom: 3px solid #8A2BE2;
+      color: #8A2BE2;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 20px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .medication-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .medication-list li {
+      padding: 12px;
+      border-bottom: 1px solid #555;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background-color: #8A2BE2;
+      color: white;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+
+    .back-btn {
+      display: block;
+      width: fit-content;
+      margin: 20px auto;
+      padding: 10px 15px;
+      background: #6a1bb2;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+
+    .autocomplete-suggestions {
+      position: absolute;
+      width: 55%;
+      background: #1a1a3d;
+      border-radius: 5px;
+      z-index: 1000;
+      display: none;
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .suggestion-item {
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #444;
+      color: white;
+    }
+
+    .suggestion-item:hover {
+      background: #6a1bb2;
+    }
+    .autocomplete-suggestions {
+    position: absolute;
+    background: rgba(10, 10, 30, 0.95);
+    border-radius: 8px;
+    z-index: 9999;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+    text-align: left;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.suggestion-item {
+    padding: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #333;
+    color: white;
+    font-size: 14px;
+}
+
+.suggestion-item:hover {
+    background-color: #6a1bb2;
+}
+
+  </style>
+</head>
+<body>
+
+<!-- 🔥 Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/">MediTrack</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <form class="position-relative d-flex me-3" action="/search" method="POST" style="gap:10px;">
+                <input class="form-control form-control-sm text-white"
+                       type="text"
+                       id="navbarSearch"
+                       name="valeur"
+                       placeholder="Rechercher un médicament..."
+                       autocomplete="off"
+                       required
+                       style="border-radius: 20px; min-width: 250px; background: rgba(255,255,255,0.1); backdrop-filter: blur(6px); border: none;"
+                       oninput="getAutocompleteSuggestionsNavbar()">
+                <button class="btn btn-sm" type="submit" style="background: none; border: none;">
+                    <i class="fas fa-search"></i>
+                </button>
+            
+                <!-- 🔽 Bloc suggestions -->
+                <div id="navbarSuggestions" class="autocomplete-suggestions" style="top:100%;left:0;width:100%;"></div>
+            </form>
+            
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+                <li class="nav-item"><a class="nav-link" href="/whoarewe">Qui sommes-nous ?</a></li>
+                {% if session['user_id'] %}
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.profile') }}">Mon Profil</a></li>
+                <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">Déconnexion</a></li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">S'inscrire</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Se connecter</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ✅ Contenu -->
+<div class="container">
+  <h1>Résultats de Recherche</h1>
+
+  {% for doc in nom_medicaments %}
+  <div class="ia" style="margin-top: 20px;">
+    <form action="{{ url_for('search.ia', nom_medicament=doc['name_medicament'], valeur=valeur) }}" method="POST">
+        <button type="submit" style="background:#8A2BE2;color:white;padding:10px 20px;border:none;border-radius:25px;font-size:1rem;cursor:pointer;">
+            Générer un résumé du médicament par IA
+        </button>
+    </form>
+</div>
+
+  {% endfor %}
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <p style="text-align: justify;">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="mt-3">
+    <a href="{{ url_for('graph.search_graph') }}?valeur={{ valeur }}" class="btn btn-outline-light" style="background-color: #8A2BE2; border-radius: 25px; font-weight: bold;">
+      Afficher le Graph Neo4j
+    </a>
+  </div>
+
+  <!-- ✅ Onglets -->
+  <div class="tabs">
+    <button class="tab-link active" onclick="openTab(event, 'medicaments')">Médicaments</button>
+    <button class="tab-link" onclick="openTab(event, 'indications')">Indications</button>
+    <button class="tab-link" onclick="openTab(event, 'effets')">Effets Secondaires</button>
+    {% if nom_medicaments and nom_medicaments[0].get('grossesse') %}
+      <button class="tab-link" onclick="openTab(event, 'grossesse')">Grossesse & Allaitement</button>
+    {% endif %}
+  </div>
+
+  <!-- ✅ Contenu des onglets -->
+  <div id="medicaments" class="tab-content active">
+    {% if nom_medicaments %}
+      <ul class="medication-list">
+        {% for doc in nom_medicaments %}
+          <li>
+            <strong>{{ doc['name_medicament'] }}</strong>
+            <a href="{{ doc['url'] }}" target="_blank" class="btn-primary">Notice</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aucun médicament trouvé.</p>
+    {% endif %}
+  </div>
+
+  <div id="indications" class="tab-content">
+    {% if indications %}
+      <ul class="medication-list">
+        {% for indication in indications %}
+          <li>{{ indication }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aucune indication trouvée.</p>
+    {% endif %}
+  </div>
+
+  <div id="effets" class="tab-content">
+    {% if effets %}
+      <ul class="medication-list">
+        {% for effet in effets %}
+          <li onclick="showDefinitionPopup('{{ effet }}')" style="cursor:pointer;color:#8A2BE2;">
+            {{ effet }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aucun effet secondaire répertorié.</p>
+    {% endif %}
+  </div>
+
+  {% if grossesses and grossesses[0].strip() %}
+    <div id="grossesse" class="tab-content">
+      <p>{{ grossesses[0] }}</p>
+    </div>
+  {% endif %}
+
+  <a href="/" class="back-btn">Retour à l'accueil</a>
+</div>
+
+<!-- Scripts -->
+<script>
+  function openTab(evt, tabName) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-link").forEach(el => el.classList.remove("active"));
+    document.getElementById(tabName).classList.add("active");
+    evt.currentTarget.classList.add("active");
+  }
+
+  function getAutocompleteSuggestionsNavbar() {
+    const input = document.getElementById('navbarSearch').value.trim();
+    const box = document.getElementById('navbarSuggestions');
+
+    if (input.length === 0) {
+        box.style.display = "none";
+        return;
+    }
+
+    fetch("/autocomplete?valeur=" + encodeURIComponent(input))
+        .then(response => response.json())
+        .then(data => {
+            box.innerHTML = "";
+            if (data.length > 0) {
+                box.style.display = "block";
+                data.forEach(med => {
+                    const div = document.createElement('div');
+                    div.textContent = med.name_medicament;
+                    div.classList.add("suggestion-item");
+                    div.onclick = () => {
+                        document.getElementById('navbarSearch').value = med.name_medicament;
+                        box.style.display = "none";
+                    };
+                    box.appendChild(div);
+                });
+            } else {
+                box.style.display = "none";
+            }
+        })
+        .catch(err => {
+            console.error("Erreur autocomplétion:", err);
+            box.style.display = "none";
+        });
+}
+  function showDefinitionPopup(term) {
+    fetch(`/definition?terme=${encodeURIComponent(term)}`)
+      .then(res => res.json())
+      .then(data => {
+        let content = data.definition || data.fallback || "Aucune définition disponible.";
+        showModal(term, content);
+      })
+      .catch(() => {
+        showModal(term, "Erreur lors de la récupération de la définition.");
+      });
+  }
+
+  function showModal(title, content) {
+    const modal = document.createElement("div");
+    modal.innerHTML = `
+      <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:#000000aa;z-index:9999;display:flex;align-items:center;justify-content:center;">
+        <div style="background:#1e1e2f;padding:20px;border-radius:10px;color:white;max-width:500px;text-align:left;position:relative;">
+          <h3>${title}</h3>
+          <p>${content}</p>
+          <button onclick="this.parentElement.parentElement.remove()" style="position:absolute;top:10px;right:10px;background:#8A2BE2;border:none;color:white;padding:5px 10px;border-radius:5px;cursor:pointer;">Fermer</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+</script>
+<!-- Pop-up d’avertissement -->
+<div id="attentionPopup" style="display:flex;position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;justify-content:center;align-items:center;background-color:rgba(0,0,0,0.7);">
+    <div style="background:#1e1e2f;padding:25px;border-radius:10px;color:white;max-width:500px;text-align:center;position:relative;">
+        <h5>⚠️ Attention</h5>
+        <p>Les informations fournies sur ce site sont à titre informatif et ne remplacent en aucun cas l'avis d'un professionnel de santé.</p>
+        <button onclick="document.getElementById('attentionPopup').style.display='none'" style="background:#8A2BE2;border:none;padding:8px 16px;border-radius:5px;color:white;cursor:pointer;">Fermer</button>
+    </div>
+</div>
+
+
+</body>
+</html>

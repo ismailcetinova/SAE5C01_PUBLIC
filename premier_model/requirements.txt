@@ -1,0 +1,10 @@
+pandas
+gensim
+scikit-learn
+nltk
+unidecode
+lbl2vec
+pymongo
+streamlit
+joblib
+

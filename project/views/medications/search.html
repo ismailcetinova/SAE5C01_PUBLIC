@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recherche de Médicaments</title>
+    <link rel="stylesheet" href="../../public/css/style.css"> <!-- Chemin relatif pour le CSS -->
+</head>
+<body>
+    <!-- Formulaire de recherche -->
+    <section class="search-section">
+        <form action="../../search" method="GET" class="search-bar"> <!-- Chemin relatif pour l'action de recherche -->
+            <input type="text" name="name_medicament" id="search-input" placeholder="Rechercher un médicament..." required>
+            <button type="submit">&#128269;</button>
+        </form>
+    </section>
+
+    <!-- Résultats de la recherche -->
+    <section class="medication-details">
+        <!-- Affichage dynamique des résultats de la recherche -->
+    </section>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - MediTrack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/auth_style.css') }}">
+</head>
+<body>
+
+    <!-- 🔥 Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="navbar-brand" href="/">MediTrack</a>
+            <ul class="nav-links">
+                <li><a href="/">Accueil</a></li>
+                <li><a href="{{ url_for('home.who_are_we') }}">Qui sommes-nous</a></li>
+                <li><a href="{{ url_for('auth.login') }}">Se connecter</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="register-wrapper">
+        <div class="register-container">
+            <div class="register-left">
+                <h2>Créer un compte</h2>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <p class="flash-message {{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('auth.register') }}" method="POST">
+                    <div class="input-group">
+                        <i class="fa fa-user"></i>
+                        <input type="text" name="username" placeholder="Nom d'utilisateur" required>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fa fa-envelope"></i>
+                        <input type="email" name="email" placeholder="Email" required>
+                    </div>
+
+                    <div class="input-group">
+                        <i class="fa fa-lock"></i>
+                        <input type="password" name="password" placeholder="Mot de passe" required>
+                    </div>
+
+                    <button type="submit" class="btn">S'inscrire</button>
+                </form>
+
+                <p class="login-link">Déjà inscrit ? <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+            </div>
+
+            <div class="register-right">
+                <h1>Bienvenue sur MediTrack</h1>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

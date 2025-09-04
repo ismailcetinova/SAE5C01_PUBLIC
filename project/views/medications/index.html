@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediTrack - Accueil</title>
+    <link rel="stylesheet" href="../../public/css/style.css"> <!-- Chemin relatif pour le CSS -->
+</head>
+<body>
+  
+  <!-- Barre d'en-tête -->
+  <header class="header">
+    <div class="logo">
+      <img src="../../public/logoo.png" alt="Logo Medi'Track"> <!-- Chemin relatif pour le logo -->
+    </div>
+    <nav>
+      <a href="#">Médicaments</a>
+      <a href="#">Symptômes</a>
+      <a href="../../views/medications/whoarewe.php">Qui sommes-nous</a> <!-- Chemin relatif pour la page "Qui sommes-nous" -->
+      <a href="../../views/auth/register.php">S'inscrire</a> <!-- Chemin relatif pour la page d'inscription -->
+      <a href="../../views/auth/login.php">Se connecter</a> <!-- Chemin relatif pour la page de connexion -->
+    </nav>
+  </header>
+
+  <!-- Barre de recherche -->
+  <section class="search-section">
+    <form action="../../search" method="POST" class="search-bar"> <!-- Chemin relatif pour l'action de recherche -->
+        <input type="text" name="name_medicament" id="search-input" placeholder="Rechercher un médicament ou un symptôme..." required>
+        <button type="submit">&#128269;</button>
+    </form>
+  </section>
+
+  <!-- Cartes principales -->
+  <section class="cards">
+    <!-- Carte Médicaments -->
+    <div class="card">
+      <h3>Médicaments</h3>
+      <ul>
+        <li>Graphique</li>
+        <li>Top 10</li>
+        <li>Le plus recherché</li>
+      </ul>
+    </div>
+
+    <!-- Carte Tous les Symptômes -->
+    <div class="card">
+      <h3>Tous les Symptômes</h3>
+      <p>Découvrez une liste complète des symptômes pour une prise en charge rapide et efficace.</p>
+    </div>
+  </section>
+</body>
+</html>

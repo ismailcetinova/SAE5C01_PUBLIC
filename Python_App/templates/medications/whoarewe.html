@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qui sommes-nous ? - MediTrack</title>
+
+    <!-- 🔥 Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 🔥 Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- 🔥 Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+</head>
+<body>
+
+    <!-- 🔥 Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/">MediTrack</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/whoarewe">Qui sommes-nous ?</a></li>
+                    {% if session["user_id"]%}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.profile') }}">Mon Profil</a></li>
+                    <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">Déconnexion</a></li>
+                    {%else%}
+                    <li></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">S'inscrire</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Se connecter</a></li>
+                    {%endif%}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔥 Header avec image de fond et image sur le côté -->
+    <header class="header">
+        <div class="header-overlay"></div>
+        <div class="header-content">
+            <h2>Pour vos recherches médicales</h2>
+            <h1>MediTrack</h1>
+            <a href="#content" class="header-btn">Voir plus</a>
+        </div>
+    </header>
+
+    <!-- 🔥 Contenu principal -->
+    <div class="container" id="content">
+        
+        <!-- 🔥 Encadré "Qui sommes-nous ?" -->
+        <div class="title-container">
+            <h2 class="section-title">Qui sommes-nous ?</h2>
+            <p class="subtitle">
+                Medi'Track est une plateforme de référence qui accompagne professionnels et particuliers dans leurs recherches médicales, 
+                en fournissant des informations précises sur les médicaments, les symptômes et les traitements.
+            </p>
+        </div>
+
+        <!-- 🔥 Blocs d'information à droite -->
+        <div class="blocks-container">
+            <!-- Mission -->
+            <div class="block">
+                <img src="{{ url_for('static', filename='images/icones/mission.png') }}" alt="Notre Mission">
+                <div class="block-content">
+                    <h3>Notre Mission</h3>
+                    <p>Nous facilitons l'accès à des informations médicales de qualité pour mieux comprendre les traitements et les pathologies.</p>
+                </div>
+            </div>
+
+            <!-- Expertise -->
+            <div class="block">
+                <img src="{{ url_for('static', filename='images/icones/expertise.png') }}" alt="Notre Expertise">
+                <div class="block-content">
+                    <h3>Notre Expertise</h3>
+                    <p>Notre base de données est mise à jour par une équipe de professionnels de la santé pour garantir la fiabilité des informations.</p>
+                </div>
+            </div>
+
+            <!-- Sources -->
+            <div class="block">
+                <img src="{{ url_for('static', filename='images/icones/sources.png') }}" alt="Nos Sources">
+                <div class="block-content">
+                    <h3>Nos Sources</h3>
+                    <p>Nous nous basons sur plus de 300 sources officielles telles que l'ANSM, l'HAS et l'EMA pour garantir des données précises.</p>
+                </div>
+            </div>
+
+            <!-- Sécurité -->
+            <div class="block">
+                <img src="{{ url_for('static', filename='images/icones/securite.png') }}" alt="Fiabilité et Sécurité">
+                <div class="block-content">
+                    <h3>Fiabilité et Sécurité</h3>
+                    <p>Notre priorité est de fournir des informations médicales sécurisées et validées par des experts du domaine.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MediTrack - Recherche et Médicaments</title>
+
+    <!-- 🔥 Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 🔥 Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- 🔥 Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+</head>
+<body>
+
+    <!-- 🔥 Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/">MediTrack</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link active" href="/">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home.who_are_we') }}">Qui sommes-nous</a></li>
+
+                    {% if session['user_id']%}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('profile.profile') }}">Mon Profil</a></li>
+                    <li class="nav-item"><a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">Déconnexion</a></li>
+                    {%else%}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Se connecter</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">S'inscrire</a></li>
+                    {%endif%}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔥 Header avec image de fond et barre de recherche -->
+    <header class="header-medicaments">
+        <div class="header-medicaments-overlay"></div>
+        <div class="header-medicaments-content">
+            <h1>Trouvez des médicaments facilement</h1>
+            <p>Recherchez rapidement des informations sur les médicaments et leurs effets secondaires.</p>
+            <div class="search-medicaments-container">
+                <form action="{{ url_for('search.search')}}" method="POST" class="search-medicaments-bar">
+                    <input type="text" name="valeur" id="searchInput" placeholder="Rechercher un médicament" required oninput="getAutocompleteSuggestions()">
+                    <!-- Bouton cliquable avec l'icône de recherche -->
+                    <button type="submit" class="search-icon">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                
+                <div id="suggestions" class="autocomplete-suggestions"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 🔽 Section Médicaments -->
+    <div class="medicaments-section">
+        <h2 class="section-title">Médicaments disponibles</h2>
+        <div class="medicaments-grid">
+            {% if nom_medicaments %}
+                {% for doc in nom_medicaments %}
+                <div class="medicament-card">
+                    <h5 class="fw-bold">{{ doc['name_medicament'] }}</h5>
+                    <p>Type: {{ doc['type'] }}</p>
+                    <a href="{{ doc['url'] }}" class="btn-notice">Afficher la notice</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-medicaments">Aucun médicament disponible pour l'instant.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 🔥 Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 MediTrack. Tous droits réservés.</p>
+    </footer>
+
+    <!-- 🔥 Script JavaScript -->
+    <script>
+        function getAutocompleteSuggestions() {
+            const input = document.getElementById('searchInput').value.trim();
+            const suggestionsBox = document.getElementById('suggestions');
+
+            if (input.length === 0) {
+                suggestionsBox.style.display = "none";
+                return;
+            }
+
+            fetch("{{ url_for('search.autocomplete') }}?valeur=" + input)
+                .then(response => response.json())
+                .then(data => {
+                    suggestionsBox.innerHTML = '';
+                    if (data.length > 0) {
+                        suggestionsBox.style.display = "block";
+                    } else {
+                        suggestionsBox.style.display = "none";
+                    }
+
+                    data.forEach(medicament => {
+                        const div = document.createElement('div');
+                        div.textContent = medicament.name_medicament;
+                        div.classList.add("suggestion-item");
+                        div.onclick = () => {
+                            document.getElementById('searchInput').value = medicament.name_medicament;
+                            suggestionsBox.style.display = "none";
+                        };
+                        suggestionsBox.appendChild(div);
+                    });
+                })
+                .catch(error => {
+                    console.error("Erreur de récupération des suggestions :", error);
+                });
+        }
+    </script>
+
+</body>
+</html>

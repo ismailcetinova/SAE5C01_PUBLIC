@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Graphe - MediTrack</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: #0d0d25;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            margin-top: 30px;
+            color: #8A2BE2;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .tab-button.active {
+            border-bottom: 2px solid #8A2BE2;
+            color: #8A2BE2;
+        }
+        .graph-container {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            margin: 20px auto;
+            height: 600px;
+            border: 1px solid #444;
+            background-color: #1c1c3c;
+        }
+        .graph-container.active {
+            display: block;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 30px auto;
+            padding: 10px 20px;
+            background: #8A2BE2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        .back-button:hover {
+            background: #6a1bb2;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Relations pour : {{ valeur }}</h1>
+
+<div class="tabs">
+    <button class="tab-button active" onclick="showGraph('traite')">Indications</button>
+    <button class="tab-button" onclick="showGraph('provoque')">Effets Secondaires</button>
+    <button class="tab-button" onclick="showGraph('associes')">Autres Médicaments Associés</button>
+</div>
+
+<div id="traite" class="graph-container active"></div>
+<div id="provoque" class="graph-container"></div>
+<div id="associes" class="graph-container"></div>
+
+<a href="/" class="back-button">⬅ Retour à l'accueil</a>
+
+<!-- D3.js -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+    const valeur = "{{ valeur }}";
+
+    function loadGraph(endpoint, containerId) {
+        fetch(`/graph_data/${endpoint}?valeur=${encodeURIComponent(valeur)}`)
+            .then(response => response.json())
+            .then(data => drawGraph(data, containerId))
+            .catch(error => {
+                document.getElementById(containerId).innerHTML = "<p style='color:red;'>Impossible de charger le graphe.</p>";
+                console.error("Erreur de chargement du graphe :", error);
+            });
+    }
+
+    function drawGraph(data, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = ""; // Clear previous graph
+
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        const svg = d3.select("#" + containerId).append("svg")
+            .attr("width", width)
+            .attr("height", height);
+
+        const simulation = d3.forceSimulation(data.nodes)
+            .force("link", d3.forceLink(data.links).id(d => d.id).distance(120))
+            .force("charge", d3.forceManyBody().strength(-300))
+            .force("center", d3.forceCenter(width / 2, height / 2));
+
+        const link = svg.selectAll("line")
+            .data(data.links)
+            .enter().append("line")
+            .attr("stroke", "#aaa")
+            .attr("stroke-width", 2);
+
+        const edgeLabels = svg.selectAll(".edgelabel")
+            .data(data.links)
+            .enter().append("text")
+            .attr("font-size", 10)
+            .attr("fill", "#fff")
+            .text(d => d.relation);
+
+        const node = svg.selectAll("circle")
+            .data(data.nodes)
+            .enter().append("circle")
+            .attr("r", 10)
+            .attr("fill", d => d.group === 1 ? "#8A2BE2" : d.group === 2 ? "#FF69B4" : "#00CED1")
+            .call(drag(simulation));
+
+        const label = svg.selectAll(".label")
+            .data(data.nodes)
+            .enter().append("text")
+            .text(d => d.id)
+            .attr("font-size", "12px")
+            .attr("fill", "white")
+            .attr("text-anchor", "middle")
+            .attr("dy", "-1em");
+
+        simulation.on("tick", () => {
+            link
+                .attr("x1", d => d.source.x)
+                .attr("y1", d => d.source.y)
+                .attr("x2", d => d.target.x)
+                .attr("y2", d => d.target.y);
+
+            edgeLabels
+                .attr("x", d => (d.source.x + d.target.x) / 2)
+                .attr("y", d => (d.source.y + d.target.y) / 2);
+
+            node
+                .attr("cx", d => d.x)
+                .attr("cy", d => d.y);
+
+            label
+                .attr("x", d => d.x)
+                .attr("y", d => d.y);
+        });
+
+        function drag(simulation) {
+            return d3.drag()
+                .on("start", (event, d) => {
+                    if (!event.active) simulation.alphaTarget(0.3).restart();
+                    d.fx = d.x;
+                    d.fy = d.y;
+                })
+                .on("drag", (event, d) => {
+                    d.fx = event.x;
+                    d.fy = event.y;
+                })
+                .on("end", (event, d) => {
+                    if (!event.active) simulation.alphaTarget(0);
+                    d.fx = null;
+                    d.fy = null;
+                });
+        }
+    }
+
+    function showGraph(tabId) {
+        document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll(".graph-container").forEach(div => div.classList.remove("active"));
+
+        document.querySelector(`.tab-button[onclick*="${tabId}"]`).classList.add("active");
+        document.getElementById(tabId).classList.add("active");
+
+        loadGraph(tabId, tabId);
+    }
+
+    // Load default graph
+    window.onload = () => {
+        loadGraph("traite", "traite");
+    };
+</script>
+</body>
+</html>

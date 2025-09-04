@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails du Médicament</title>
+    <link rel="stylesheet" href="../../public/css/style.css"> <!-- Chemin relatif pour le CSS -->
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <img src="../../public/logoo.png" alt="Logo Medi'Track"> <!-- Chemin relatif pour l'image -->
+        </div>
+        <nav>
+            <a href="../../">Accueil</a> <!-- Chemin relatif pour l'accueil -->
+            <a href="../../search">Rechercher</a> <!-- Chemin relatif pour la recherche -->
+        </nav>
+    </header>
+
+    <!-- Détails du médicament -->
+    <section class="medication-details">
+        <?php if (!empty($medication)) : ?>
+            <h2><?= htmlspecialchars($medication['name_medicament'] ?? 'Nom non disponible'); ?></h2>
+            <p><strong>Effet Indésirable :</strong> <?= htmlspecialchars($medication['effet_indesirable'] ?? 'Non disponible'); ?></p>
+            <p><strong>Contre-indications :</strong> <?= htmlspecialchars($medication['contre_indication'] ?? 'Non disponible'); ?></p>
+            <p><strong>URL :</strong> <a href="<?= htmlspecialchars($medication['url'] ?? '#'); ?>" target="_blank">Plus d'infos</a></p>
+        <?php else : ?>
+            <p>Aucun détail disponible pour ce médicament.</p>
+        <?php endif; ?>
+    </section>
+
+    <footer>
+        <a href="../../" class="back-link">Retour à l'accueil</a> <!-- Chemin relatif pour retour à l'accueil -->
+    </footer>
+</body>
+</html>

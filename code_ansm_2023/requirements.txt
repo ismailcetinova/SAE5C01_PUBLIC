@@ -1,0 +1,7 @@
+camelot-py[cv]
+panda
+pymongo
+selenium
+requests
+tika
+beautifulsoup4

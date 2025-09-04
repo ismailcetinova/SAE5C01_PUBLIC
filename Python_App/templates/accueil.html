@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Page d'Accueil - Liste des Médicaments</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; margin: 0; padding: 0; }
+        h1 { background-color: #333; color: #fff; padding: 20px; text-align: center; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        #suggestions { background-color: #fff; border: 1px solid #ccc; max-height: 200px; overflow-y: auto; }
+        #suggestions div { padding: 10px; cursor: pointer; }
+        #suggestions div:hover { background-color: #f1f1f1; }
+    </style>
+</head>
+<body>
+    <h1>Page d'Accueil - Liste des Médicaments</h1>
+    <div class='container'>
+        <form action="http://127.0.0.1:7000/search" method="GET">
+            <input type="text" name="valeur" id="searchInput" placeholder="Rechercher un médicament..." required oninput="getAutocompleteSuggestions()">
+            <div id="suggestions"></div>
+            <button type="submit">Rechercher</button>
+        </form>
+    </div>
+
+    <script>
+        function getAutocompleteSuggestions() {
+            const input = document.getElementById('searchInput').value;
+            if (input.length >= 3) {  // Démarrer la recherche après 3 caractères
+                fetch(`http://127.0.0.1:7000/autocomplete?valeur=${input}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const suggestionsBox = document.getElementById('suggestions');
+                        suggestionsBox.innerHTML = '';
+                        data.forEach(medicament => {
+                            const div = document.createElement('div');
+                            div.textContent = medicament.nom_medicament;
+                            div.onclick = function() {
+                                document.getElementById('searchInput').value = medicament.nom_medicament;
+                                suggestionsBox.innerHTML = '';  // Vider les suggestions après sélection
+                            };
+                            suggestionsBox.appendChild(div);
+                        });
+                    });
+            } else {
+                document.getElementById('suggestions').innerHTML = '';  // Vide les suggestions si moins de 3 caractères
+            }
+        }
+    </script>
+</body>
+</html>
